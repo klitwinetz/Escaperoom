@@ -1,0 +1,9 @@
+%%writefile code.js
+function addTax(price, rate) {
+  return price * (1 + rate);
+}
+
+console.log('Price 100, Rate 0.05:', addTax(100, 0.05));
+console.log('Price 250, Rate 0.08:', addTax(250, 0.08));
+
+!node code.js
