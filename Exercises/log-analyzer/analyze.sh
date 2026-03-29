@@ -16,14 +16,14 @@ echo ""
 # ─────────────────────────────────────────────
 echo "--- Line Counts ---"
 
-# TODO: Count total lines in the log file
-# echo "Total lines: $( ... )"
+# total lines
+echo "Total lines: $(wc -l < server.log)"
 
-# TODO: Count lines containing ERROR
-# echo "Error lines: $( ... )"
+# error lines
+echo "Error lines: $(grep "ERROR" server.log | wc -l)"
 
-# TODO: Count lines containing WARN
-# echo "Warning lines: $( ... )"
+# warning lines
+echo "Warning lines: $(grep "WARN" server.log | wc -l)"
 
 echo ""
 
@@ -34,8 +34,10 @@ echo ""
 # ─────────────────────────────────────────────
 echo "--- Unique Error Messages ---"
 
-# TODO: grep ERROR lines, extract the message part, sort, remove duplicates
-# grep ... | awk ... | sort | uniq
+grep "ERROR" server.log \
+| awk '{for(i=4;i<=NF;i++) printf "%s ", $i; print ""}' \
+| sort \
+| uniq
 
 echo ""
 
@@ -46,8 +48,11 @@ echo ""
 # ─────────────────────────────────────────────
 echo "--- Top Endpoints ---"
 
-# TODO: grep for GET or POST, extract method and path, count and rank
-# grep ... | awk ... | sort | uniq -c | sort -rn
+grep -E "GET|POST" server.log \
+| awk '{print $5, $6}' \
+| sort \
+| uniq -c \
+| sort -rn
 
 echo ""
 
@@ -55,10 +60,13 @@ echo ""
 # Step 4: Who Logged In?
 # Find login sessions and count per user.
 # ─────────────────────────────────────────────
-echo "--- User Logins ---"
+echo "--- User Login Activity ---"
 
-# TODO: grep for session lines, extract usernames, count and rank
-# grep ... | grep -o ... | sort | uniq -c | sort -rn
+grep "session created for user=" server.log \
+| grep -o 'user=[a-zA-Z]*' \
+| sort \
+| uniq -c \
+| sort -rn
 
 echo ""
 
@@ -66,6 +74,6 @@ echo ""
 # Step 5: Save the Report
 # Add a timestamp line so you know when this ran.
 # ─────────────────────────────────────────────
-
+echo "Report generated: $(date)"
 # TODO: Print a line showing when this report was generated
 # echo "Report generated: $( ... )"
